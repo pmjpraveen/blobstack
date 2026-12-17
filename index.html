@@ -89,6 +89,7 @@ details.card[open]{padding-bottom:var(--s2)}details.card summary{font-weight:500
 /* shape thumbnails */
 #form.seg.wrap{grid-template-columns:repeat(4,1fr)}
 #form.seg.wrap button{height:auto;display:flex;flex-direction:column;align-items:center;gap:var(--s1);padding:var(--s2) 0 var(--s1);font-size:var(--xs);font-weight:400}
+.grp{grid-column:1/-1;font-size:var(--xs);color:var(--mut);margin:var(--s2) 0 0}
 #form i{width:32px;height:32px;background:currentColor;-webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
 
 /* full-width tabs, compact randomize options, key hints */
@@ -152,8 +153,9 @@ const segF=[];S.segs.forEach((s,i)=>{const c=el("details",{className:"card",open
 syncers.push(()=>segF.forEach(f=>f()));
 const add=(box,...a)=>syncers.push(slider($(box),...a));
 check($("blend"),"Metaball merge",S,"meta",true);add("blend","Strength",S,"str",1,30,true);
-seg($("form"),["Stacked","Rosette","Ogee","Lotus","Star","Paisley","Petal gate","Arch","Cusped arch","Dome","Shikhara","Gopuram","Stupa","Chhatri"],()=>S.form,v=>{S.form=v;morph=performance.now();changed(true)});
+seg($("form"),["Stacked","Rosette","Ogee","Lotus","Star","Paisley","Petal gate","Arch","Cusped arch","Dome","Shikhara","Gopuram","Stupa","Chhatri","Medallion","Cartouche","Lantern","Plaque","Quatrefoil","Yantra","Starburst","Pinwheel","Eye","Drop","Quarter","Tab","Heart","Trefoil","Propeller","Scallops","Hourglass","Diamond"],()=>S.form,v=>{S.form=v;morph=performance.now();changed(true)});
 add("arch","Petals / detail",S,"tiers",3,9,true);add("arch","Curve",S,"curve",0,100,true);
+[["Arch","Architecture"],["Medallion","Labels"],["Starburst","Geometric"]].forEach(([k,l])=>[...$("form").children].find(b=>b.textContent===k).before(el("div",{className:"grp",textContent:l})));
 syncers.push(()=>{$("stack").hidden=S.form!=="Stacked";$("arch").hidden=S.form==="Stacked"});
 add("ringbox","Echo rings",S,"rings",0,6,true);add("ringbox","Spacing %",S,"gap",5,25,true);
 {const d=el("div",{className:"seg"});seg(d,["Centre","Bottom crop","Corner crop"],()=>S.place,v=>{S.place=v;morph=performance.now();changed(true)});$("ringbox").append(d)}
@@ -187,7 +189,7 @@ function echoes(m){const out=new Float32Array(m.length),n=S.rings;for(let r=1;r<
  for(let y=0;y<FH;y++){const v=Math.max(0,Math.min(FH-1.001,(y-CY)/k+CY)),y0=v|0,fy=v-y0;for(let x=0;x<FW;x++){const u=Math.max(0,Math.min(FW-1.001,(x-CX)/k+CX)),x0=u|0,fx=u-x0,i=y0*FW+x0;
   const val=(m[i]*(1-fx)+m[i+1]*fx)*(1-fy)+(m[i+FW]*(1-fx)+m[i+FW+1]*fx)*fy;out[y*FW+x]+=Math.max(0,Math.min(1,(val-.5)*k*1.5+.5))*m[y*FW+x]/n}}}return out}
 /* Indian architecture silhouettes, drawn in a unit box: u across, v down */
-const ASPECT={Rosette:1,Ogee:.76,Lotus:1.35,Star:1,Paisley:.74,"Petal gate":.9,Arch:.68,"Cusped arch":.72,Dome:.8,Shikhara:.62,Gopuram:.72,Stupa:1.05,Chhatri:.74};
+const ASPECT={Rosette:1,Ogee:.76,Lotus:1.35,Star:1,Paisley:.74,"Petal gate":.9,Arch:.68,"Cusped arch":.72,Dome:.8,Shikhara:.62,Gopuram:.72,Stupa:1.05,Chhatri:.74,Medallion:1,Cartouche:1,Lantern:1.25,Plaque:1.3,Quatrefoil:1,Yantra:1,Starburst:1,Pinwheel:1,Eye:1.6,Drop:1,Quarter:1,Tab:.8,Heart:1.1,Trefoil:1.05,Propeller:1,Scallops:1.1,Hourglass:.9,Diamond:1};
 function building(x,bx,by,bw,bh){const a=ASPECT[S.form],w=Math.min(bw,bh*a),h=w/a,X=u=>bx+(bw-w)/2+u*w,Y=v=>by+(bh-h)/2+v*h,n=S.tiers,c=S.curve/100;
  const poly=pts=>{x.beginPath();pts.forEach(([u,v],i)=>i?x.lineTo(X(u),Y(v)):x.moveTo(X(u),Y(v)));x.closePath();x.fill()};
  const box=(half,top,bot)=>poly([[.5-half,top],[.5+half,top],[.5+half,bot],[.5-half,bot]]);
@@ -202,6 +204,33 @@ function building(x,bx,by,bw,bh){const a=ASPECT[S.form],w=Math.min(bw,bh*a),h=w/
  const mx=X(.5),my=Y(.5),R=w/2;
  /* scalloped medallion with a small point on every lobe */
  const scallops=(cx,cy,rad,m)=>loop([...Array(720)].map((_,i)=>{const t=i/720*Math.PI*2-Math.PI/2,f=((i/720*m+.5)%1),lobe=Math.pow(Math.sin(f*Math.PI),.55),tip=Math.pow(Math.max(0,1-Math.abs(f-.5)*7),2),d=.08+.14*c,k=rad*(1-d+d*lobe+.07*tip);return[cx+k*Math.cos(t),cy+k*Math.sin(t)]}));
+ /* decorative label shapes: a rounded body with pointed ogee tips on the axes */
+ const sq=(t,k)=>1/Math.pow(Math.pow(Math.abs(Math.cos(t)),k)+Math.pow(Math.abs(Math.sin(t)),k),1/k),
+  tipAt=(t,hs,wd)=>{const k=Math.round(t/(Math.PI/2)),d=t-k*Math.PI/2;return hs[((k%4)+4)%4]*Math.pow(Math.max(0,1-Math.abs(d)/wd),2.4)},
+  fromAxis=t=>{const d=Math.abs(t-Math.round(t/(Math.PI/2))*Math.PI/2);return d},
+  polar=f=>loop([...Array(720)].map((_,i)=>{const t=i/720*Math.PI*2,r=f(t);return[X(.5+.5*r*Math.cos(t)),Y(.5+.5*r*Math.sin(t))]})),
+  body=(t,k,sc)=>sq(t,k)*sc,tw=.16+.2*c;
+ if(S.form==="Medallion"){const m=4*Math.max(1,Math.round(n/3));polar(t=>body(t,2.7,.8)*(1+(.025+.03*c)*Math.cos(m*t))+tipAt(t,[.2,.2,.2,.2],tw));return}
+ if(S.form==="Cartouche"){polar(t=>body(t,5,.8)*(1-(.14+.14*c)*Math.pow(Math.max(0,1-(Math.PI/4-fromAxis(t))/.5),2))+tipAt(t,[.2,.2,.2,.2],tw));return}
+ if(S.form==="Lantern"){polar(t=>body(t,2.2,.72)+tipAt(t,[.22,.28,.22,.3],tw+.04));return}
+ if(S.form==="Plaque"){const tt=.18;loop([...Array(720)].map((_,i)=>{const t=i/720*Math.PI*2,r=sq(t,7),sn=Math.sin(t);return[X(.5+.5*r*Math.cos(t)),Y(.5+.5*(r*sn*(1-tt)+Math.sign(sn)*tipAt(t,[0,tt,0,tt],tw+.06)))]}));return}
+ if(S.form==="Quatrefoil"){const o=.17+.06*c,r=.5-o;for(const[a,b]of[[.5-o,.5],[.5+o,.5],[.5,.5-o],[.5,.5+o]])oval(a,b,r,r);box(o,.5-o,.5+o);return}
+ if(S.form==="Yantra"){const m=Math.max(2,Math.min(4,Math.round(n/3)));box(.3,.2,.8);poly([[.2,.5-.3],[.8,.5-.3],[.8,.8],[.2,.8]]);
+  for(let i=1;i<=m;i++){const ext=.3+.2*i/m,hw=.3-.17*i/(m+1);box(hw,.5-ext,.5+ext);poly([[.5-ext,.5-hw],[.5+ext,.5-hw],[.5+ext,.5+hw],[.5-ext,.5+hw]])}return}
+ /* geometric shapes */
+ if(S.form==="Starburst"){const m=n+5,per=2*Math.PI/m;polar(t=>{const d=Math.abs(((t+Math.PI/2+per/2)%per)-per/2)/(per/2);return .4+.6*((1-c)*Math.pow(1-d*d,2.6)+c*Math.pow(1-d,2.2))});return}
+ if(S.form==="Pinwheel"){const m=n+5,bw=2*Math.PI*R*.62/m*.9,len=R*(.4+.2*c);x.save();x.translate(mx,my);for(let i=0;i<m;i++){x.rotate(2*Math.PI/m);x.beginPath();x.roundRect(-bw/2,-R*.98,bw,len,bw/2);x.fill()}x.restore();return}
+ if(S.form==="Eye"){x.beginPath();x.moveTo(X(0),Y(.5));x.quadraticCurveTo(X(.5),Y(-.5),X(1),Y(.5));x.quadraticCurveTo(X(.5),Y(1.5),X(0),Y(.5));x.fill();
+  x.save();x.globalCompositeOperation="destination-out";const r=.1+.07*c;oval(.5,.5,r,r*w/h);x.restore();return}
+ if(S.form==="Drop"){const L=X(0),T=Y(0),Rt=X(1),B=Y(1),rad=Math.min(w,h)*.5*(.65+.35*c);x.beginPath();x.moveTo(L,B);x.lineTo(L,T+rad);x.arcTo(L,T,L+rad,T,rad);x.lineTo(Rt-rad,T);x.arcTo(Rt,T,Rt,T+rad,rad);x.lineTo(Rt,B-rad);x.arcTo(Rt,B,Rt-rad,B,rad);x.closePath();x.fill();return}
+ if(S.form==="Quarter"){x.beginPath();x.moveTo(X(0),Y(1));x.lineTo(X(0),Y(0));x.ellipse(X(0),Y(1),w,h,0,-Math.PI/2,0);x.closePath();x.fill();return}
+ if(S.form==="Tab"){const rr=w*.2*c;x.beginPath();x.moveTo(X(0),Y(0)+rr);x.arcTo(X(0),Y(0),X(0)+rr,Y(0),rr);x.lineTo(X(1)-rr,Y(0));x.arcTo(X(1),Y(0),X(1),Y(0)+rr,rr);x.lineTo(X(1),Y(1)-w/2);x.ellipse(mx,Y(1)-w/2,w/2,w/2,0,0,Math.PI);x.closePath();x.fill();return}
+ if(S.form==="Heart"){loop([...Array(360)].map((_,i)=>{const t=i/360*Math.PI*2,a=16*Math.pow(Math.sin(t),3),b=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);return[X(.5+a/32),Y(.5-(b+2.5)/29)]}));return}
+ if(S.form==="Trefoil"){const ro=.22+.03*c;for(let i=0;i<3;i++){const t=-Math.PI/2+i*Math.PI*2/3;oval(.5+ro*Math.cos(t),.5+ro*Math.sin(t)+.03,.27,.27*w/h)}oval(.5,.53,.2,.2*w/h);return}
+ if(S.form==="Propeller"){const wd=R*(.3+.12*c);x.save();x.translate(mx,my);for(let i=0;i<4;i++){x.rotate(Math.PI/2);x.beginPath();x.moveTo(0,0);x.bezierCurveTo(-wd*.2,-R*.35,-wd,-R*.45,-wd,-R*.72);x.bezierCurveTo(-wd,-R*.98,wd,-R*.98,wd,-R*.72);x.bezierCurveTo(wd,-R*.45,wd*.2,-R*.35,0,0);x.fill()}x.restore();return}
+ if(S.form==="Scallops"){const k=Math.max(2,Math.round(n/2)+1),rr=.5/k;poly([[0,.28],[1,.28],[1,.72],[0,.72]]);for(let i=0;i<k;i++){oval((i+.5)/k,.28,rr,rr*w/h);oval((i+.5)/k,.72,rr,rr*w/h)}return}
+ if(S.form==="Hourglass"){const ww=.05+.12*c;x.beginPath();x.moveTo(X(0),Y(0));x.lineTo(X(1),Y(0));x.bezierCurveTo(X(.85),Y(.25),X(.5+ww),Y(.4),X(.5+ww),Y(.5));x.bezierCurveTo(X(.5+ww),Y(.6),X(.85),Y(.75),X(1),Y(1));x.lineTo(X(0),Y(1));x.bezierCurveTo(X(.15),Y(.75),X(.5-ww),Y(.6),X(.5-ww),Y(.5));x.bezierCurveTo(X(.5-ww),Y(.4),X(.15),Y(.25),X(0),Y(0));x.closePath();x.fill();return}
+ if(S.form==="Diamond"){const k=1.3+.5*c;polar(t=>sq(t,k));return}
  if(S.form==="Rosette"){scallops(mx,my,R*.93,n+3);return}
  if(S.form==="Petal gate"){const cy=Y(.5);x.save();x.beginPath();x.rect(X(0),Y(0)-h,w,cy-Y(0)+h);x.clip();scallops(mx,cy,R*.93,(n+2)*2);x.restore();poly([[.09,.49],[.91,.49],[.91,1],[.09,1]]);return}
  if(S.form==="Ogee"){const b=.12+.2*c;x.beginPath();x.moveTo(mx,Y(0));
@@ -326,7 +355,7 @@ $("svg").onclick=async()=>{if(dirty)build();const p=PRE[S.pre];const g=S.grad?`<
   const t0=performance.now();r.start();(function step(t){const k=((t||t0)-t0)/1000/S.speed;if(k>=1)return r.stop();frame(k);view.render(k,onlyShape());requestAnimationFrame(step)})()}})();
 /* shape picker thumbnails */
 {const keep={form:S.form,tiers:S.tiers,curve:S.curve};Object.assign(S,{tiers:5,curve:50});
-for(const b of $("form").children){const c=el("canvas",{width:96,height:96}),x=c.getContext("2d");S.form=b.textContent;
+for(const b of $("form").querySelectorAll("button")){const c=el("canvas",{width:96,height:96}),x=c.getContext("2d");S.form=b.textContent;
  if(S.form==="Stacked")for(const[y,h]of[[8,22],[34,54]]){x.beginPath();x.roundRect(12,y,72,h,11);x.fill()}else building(x,6,6,84,84);
  const i=el("i",{ariaHidden:"true"});i.style.setProperty("--icon",`url(${c.toDataURL()})`);b.prepend(i)}
 Object.assign(S,keep)}
